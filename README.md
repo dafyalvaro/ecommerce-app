@@ -1,36 +1,156 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TokoKita - E-Commerce Website
 
-## Getting Started
+Aplikasi e-commerce fullstack dibangun dengan **Next.js 14**, **PostgreSQL**, **Prisma ORM**, dan **Tailwind CSS**.
 
-First, run the development server:
+## Fitur
+
+- **Autentikasi** — Register & Login menggunakan NextAuth.js (JWT + bcrypt)
+- **Daftar Produk** — Grid produk dengan pencarian, filter kategori, dan pagination
+- **Detail Produk** — Halaman detail lengkap dengan pilihan quantity
+- **Keranjang Belanja** — Tambah, ubah quantity, hapus item (tersimpan di database)
+- **Checkout** — Form data pengiriman dengan ringkasan pesanan
+- **Riwayat Pesanan** — Lihat semua pesanan dengan status
+
+## Tech Stack
+
+| Layer | Teknologi |
+|-------|-----------|
+| Framework | Next.js 14 (App Router) |
+| Language | TypeScript |
+| Styling | Tailwind CSS v4 |
+| Database | PostgreSQL |
+| ORM | Prisma v5 |
+| Auth | NextAuth.js v4 |
+| Icons | Lucide React |
+
+## Prasyarat
+
+- Node.js 18+
+- PostgreSQL database (lokal atau cloud — [Supabase](https://supabase.com), [Neon](https://neon.tech), [Railway](https://railway.app))
+
+## Cara Menjalankan Secara Lokal
+
+### 1. Clone repository
+
+```bash
+git clone <url-repo>
+cd ecommerce-app
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Konfigurasi environment
+
+Salin file `.env.example` menjadi `.env` dan isi dengan data Anda:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`:
+
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE"
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET="jalankan: openssl rand -base64 32"
+```
+
+### 4. Setup database
+
+```bash
+# Buat tabel di database
+npm run db:push
+
+# Isi data awal (12 produk + akun demo)
+npm run db:seed
+```
+
+### 5. Jalankan development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Akun Demo
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Setelah menjalankan seed:
+- **Email:** demo@tokokita.com
+- **Password:** password123
 
-## Learn More
+## Struktur Project
 
-To learn more about Next.js, take a look at the following resources:
+```
+ecommerce-app/
+├── prisma/
+│   ├── schema.prisma        # Model database
+│   └── seed.ts              # Data awal
+├── src/
+│   ├── app/
+│   │   ├── (auth)/          # Halaman login & register
+│   │   │   ├── login/
+│   │   │   └── register/
+│   │   ├── api/             # API Routes
+│   │   │   ├── auth/        # NextAuth + Register
+│   │   │   ├── products/    # CRUD produk
+│   │   │   ├── cart/        # Keranjang belanja
+│   │   │   ├── categories/  # Kategori produk
+│   │   │   └── orders/      # Pesanan
+│   │   ├── cart/            # Halaman keranjang
+│   │   ├── checkout/        # Halaman checkout
+│   │   ├── orders/          # Riwayat pesanan
+│   │   └── products/[id]/   # Detail produk
+│   ├── components/
+│   │   ├── Navbar.tsx
+│   │   ├── ProductCard.tsx
+│   │   └── SessionProvider.tsx
+│   ├── lib/
+│   │   ├── auth.ts          # Konfigurasi NextAuth
+│   │   ├── prisma.ts        # Prisma client singleton
+│   │   └── utils.ts         # Helper functions
+│   └── types/               # TypeScript types
+├── .env.example
+└── README.md
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Command | Deskripsi |
+|---------|-----------|
+| `npm run dev` | Development server |
+| `npm run build` | Build production |
+| `npm run db:push` | Push schema ke database |
+| `npm run db:seed` | Isi data awal |
+| `npm run db:migrate` | Jalankan migration |
+| `npm run db:studio` | Buka Prisma Studio |
 
-## Deploy on Vercel
+## Deployment ke Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Push ke GitHub
+2. Import repo di [vercel.com](https://vercel.com)
+3. Tambahkan environment variables:
+   - `DATABASE_URL` — dari Neon/Supabase
+   - `NEXTAUTH_URL` — URL deployment Anda
+   - `NEXTAUTH_SECRET` — `openssl rand -base64 32`
+4. Deploy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## API Endpoints
+
+| Method | Endpoint | Deskripsi | Auth? |
+|--------|----------|-----------|-------|
+| POST | `/api/auth/register` | Registrasi user | No |
+| POST | `/api/auth/signin` | Login | No |
+| GET | `/api/products` | Daftar produk | No |
+| GET | `/api/products/:id` | Detail produk | No |
+| GET | `/api/categories` | Daftar kategori | No |
+| GET | `/api/cart` | Lihat keranjang | Yes |
+| POST | `/api/cart` | Tambah ke keranjang | Yes |
+| PATCH | `/api/cart/:id` | Update quantity | Yes |
+| DELETE | `/api/cart/:id` | Hapus item | Yes |
+| GET | `/api/orders` | Riwayat pesanan | Yes |
+| POST | `/api/orders` | Buat pesanan | Yes |
